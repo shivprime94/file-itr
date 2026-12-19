@@ -12,6 +12,7 @@ on:
       - skills/itr-india/references/**
       - skills/itr-india/evals/**
       - scripts/build-skill-bundle.sh
+      - scripts/test-build-skill-bundle.sh
   workflow_dispatch:
 
 permissions:
@@ -22,6 +23,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Test bundle rebuild
+        run: bash scripts/test-build-skill-bundle.sh
       - name: Rebuild bundle
         run: ./scripts/build-skill-bundle.sh
       - name: Commit updated bundle if it drifted
