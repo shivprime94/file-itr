@@ -14,7 +14,8 @@ cd "$(dirname "$0")/.."
 SRC=skills/itr-india
 OUT="$PWD/itr-india.skill"
 
-STAGE="$(mktemp -d)"
+# Stage beside the destination so the final move is atomic.
+STAGE="$(mktemp -d "$PWD/.itr-india-build.XXXXXX")"
 trap 'rm -rf "$STAGE"' EXIT
 
 mkdir -p "$STAGE/itr-india/evals" "$STAGE/itr-india/references"
@@ -24,7 +25,7 @@ cp "$SRC"/references/*.md "$STAGE/itr-india/references/"
 
 # Determinism: fixed mtime, no extended attributes (-X), sorted entry order.
 find "$STAGE" -exec touch -t 202601010000 {} +
-rm -f "$OUT"
-(cd "$STAGE" && find itr-india -type f | LC_ALL=C sort | zip -X -q "$OUT" -@)
+(cd "$STAGE" && find itr-india -type f | LC_ALL=C sort | zip -X -q "$STAGE/itr-india.skill" -@)
+mv -f "$STAGE/itr-india.skill" "$OUT"
 
 echo "built $OUT"
